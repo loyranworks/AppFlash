@@ -8,6 +8,8 @@ mod input_gate;
 mod macos_cycle;
 #[cfg(target_os = "macos")]
 mod macos_overlay;
+#[cfg(target_os = "macos")]
+mod macos_remote_keys;
 mod overlay_layout;
 mod overlay_notice;
 mod platform;
@@ -379,6 +381,8 @@ fn main() {
             if !std::env::args().any(|argument| argument == "--background") {
                 show_settings(app.handle());
             }
+            #[cfg(target_os = "macos")]
+            macos_remote_keys::start(app.state::<Arc<runtime::Runtime>>().inner().clone());
             Ok(())
         })
         .on_window_event(|window, event| {
@@ -394,6 +398,8 @@ fn main() {
     match result {
         Ok(app) => app.run(|_app, _event| {
             if matches!(&_event, tauri::RunEvent::Exit) {
+                #[cfg(target_os = "macos")]
+                macos_remote_keys::stop();
                 if let Err(error) =
                     crate::diagnostics::shutdown(std::time::Duration::from_millis(500))
                 {

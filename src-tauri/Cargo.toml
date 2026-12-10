@@ -1,6 +1,6 @@
 [package]
 name = "app-flash"
-version = "0.1.18"
+version = "0.1.19"
 edition = "2021"
 
 [build-dependencies]
@@ -30,5 +30,5 @@ dispatch2 = "=0.3.1"
 libc = "0.2"
 
 objc2 = { version = "=0.6.5", default-features = false, features = ["std"] }
-objc2-app-kit = { version = "=0.3.2", default-features = false, features = ["std", "NSColor", "NSGraphics", "NSPanel", "NSResponder", "NSView", "NSVisualEffectView", "NSWindow", "objc2-quartz-core"] }
+objc2-app-kit = { version = "=0.3.2", default-features = false, features = ["std", "NSColor", "NSGraphics", "NSPanel", "NSResponder", "NSRunningApplication", "NSView", "NSVisualEffectView", "NSWindow", "NSWorkspace", "objc2-quartz-core"] }
 objc2-foundation = { version = "=0.3.2", default-features = false, features = ["std", "NSGeometry", "NSProcessInfo", "NSObject"] }

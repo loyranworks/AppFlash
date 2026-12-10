@@ -235,15 +235,15 @@ pub fn prefix_down(prefix: &[String]) -> bool {
     })
 }
 
+pub const LETTER_KEY_CODES: [u16; 26] = [
+    0, 11, 8, 2, 14, 3, 5, 4, 34, 38, 40, 37, 46, 45, 31, 35, 12, 15, 1, 17, 32, 9, 13, 7, 16, 6,
+];
+
 pub fn key_down(letter: &str) -> bool {
-    let codes = [
-        0, 11, 8, 2, 14, 3, 5, 4, 34, 38, 40, 37, 46, 45, 31, 35, 12, 15, 1, 17, 32, 9, 13, 7, 16,
-        6,
-    ];
     letter
         .bytes()
         .next()
         .filter(u8::is_ascii_uppercase)
-        .map(|key| unsafe { CGEventSourceKeyState(1, codes[(key - b'A') as usize]) })
+        .map(|key| unsafe { CGEventSourceKeyState(1, LETTER_KEY_CODES[(key - b'A') as usize]) })
         .unwrap_or(false)
 }

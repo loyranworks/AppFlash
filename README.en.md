@@ -21,6 +21,8 @@ Closing Settings keeps AppFlash running. The Windows tray / macOS menu bar offer
 
 While a switch is being processed, new presses are discarded instead of queued for later playback. Press again after it completes. Diagnostics are written in the background; exported TXT files show the number of discarded log records under contention.
 
+When macOS Screen Sharing or UU Remote has focus, registered AppFlash shortcuts switch local apps. Other keys still go to the remote client. If a shortcut still reaches the remote desktop, grant AppFlash access under System Settings → Privacy & Security → Accessibility on the local Mac, then relaunch AppFlash.
+
 ## Batch import
 
 Import discovers applications **that currently have windows**, not every installed program.

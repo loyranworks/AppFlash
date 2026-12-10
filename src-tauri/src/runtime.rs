@@ -232,26 +232,30 @@ pub fn hotkey(app: &AppHandle, id: u32, pressed: bool) {
                 .map(|key| key.id() == id)
                 .unwrap_or(false)
     }) {
-        if runtime.settings.blocks_key(
-            pressed,
-            &mut runtime.notices.lock().unwrap(),
-            Instant::now(),
-        ) {
-            return;
-        }
-        let event = if pressed {
-            let Some(permit) = runtime.input_gate.try_begin() else {
-                if std::env::var_os("APPFLASH_TRACE_WINDOW_CONTROL").is_some() {
-                    eprintln!("TRACE busy press discarded");
-                }
-                return;
-            };
-            KeyEvent::Press(app_id, permit)
-        } else {
-            KeyEvent::Release(app_id)
-        };
-        let _ = runtime.sender.send(event);
+        queue_hotkey(&runtime, app_id, pressed);
     }
+}
+
+pub(crate) fn queue_hotkey(runtime: &Runtime, app_id: String, pressed: bool) {
+    if runtime.settings.blocks_key(
+        pressed,
+        &mut runtime.notices.lock().unwrap(),
+        Instant::now(),
+    ) {
+        return;
+    }
+    let event = if pressed {
+        let Some(permit) = runtime.input_gate.try_begin() else {
+            if std::env::var_os("APPFLASH_TRACE_WINDOW_CONTROL").is_some() {
+                eprintln!("TRACE busy press discarded");
+            }
+            return;
+        };
+        KeyEvent::Press(app_id, permit)
+    } else {
+        KeyEvent::Release(app_id)
+    };
+    let _ = runtime.sender.send(event);
 }
 
 pub fn start(app: &AppHandle) -> Result<(), Box<dyn std::error::Error>> {
