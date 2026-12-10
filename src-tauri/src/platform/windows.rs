@@ -66,24 +66,31 @@ unsafe extern "system" fn visit(hwnd: HWND, data: LPARAM) -> windows_sys::core::
     if pid == std::process::id() {
         return 1;
     }
-    let process = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, 0, pid);
-    if process.is_null() {
-        return 1;
-    }
-    let mut buffer = vec![0u16; 32768];
-    let mut size = buffer.len() as u32;
-    let success = QueryFullProcessImageNameW(process, 0, buffer.as_mut_ptr(), &mut size);
-    CloseHandle(process);
-    if success != 0 {
+    if let Some(path) = process_path(pid) {
         let windows = &mut *(data as *mut Vec<NativeWindow>);
         windows.push(NativeWindow {
             id: hwnd as u64,
-            path: String::from_utf16_lossy(&buffer[..size as usize]),
+            path,
             title: String::from_utf16_lossy(&title[..written as usize]),
             minimized: IsIconic(hwnd) != 0,
         });
     }
     1
+}
+
+pub(crate) fn process_path(pid: u32) -> Option<String> {
+    let process = unsafe { OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, 0, pid) };
+    if process.is_null() {
+        return None;
+    }
+    let mut buffer = vec![0u16; 32768];
+    let mut size = buffer.len() as u32;
+    let success = unsafe {
+        let result = QueryFullProcessImageNameW(process, 0, buffer.as_mut_ptr(), &mut size);
+        CloseHandle(process);
+        result
+    };
+    (success != 0).then(|| String::from_utf16_lossy(&buffer[..size as usize]))
 }
 
 fn enumerate() -> Result<Vec<NativeWindow>, String> {

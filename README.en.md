@@ -23,6 +23,8 @@ While a switch is being processed, new presses are discarded instead of queued f
 
 When macOS Screen Sharing or UU Remote has focus, registered AppFlash shortcuts switch local apps. Other keys still go to the remote client. If a shortcut still reaches the remote desktop, grant AppFlash access under System Settings → Privacy & Security → Accessibility on the local Mac, then relaunch AppFlash.
 
+On Windows, registered AppFlash shortcuts also switch local apps when UU Remote has focus. Other keys still go to the remote client.
+
 ## Batch import
 
 Import discovers applications **that currently have windows**, not every installed program.

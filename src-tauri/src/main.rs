@@ -17,6 +17,8 @@ mod runtime;
 mod settings_guard;
 mod switching;
 mod updates;
+#[cfg(any(windows, test))]
+mod windows_remote_keys;
 use std::sync::Arc;
 use tauri::{Emitter, Manager};
 use tauri_plugin_autostart::ManagerExt;
@@ -383,6 +385,8 @@ fn main() {
             }
             #[cfg(target_os = "macos")]
             macos_remote_keys::start(app.state::<Arc<runtime::Runtime>>().inner().clone());
+            #[cfg(windows)]
+            windows_remote_keys::start(app.state::<Arc<runtime::Runtime>>().inner().clone());
             Ok(())
         })
         .on_window_event(|window, event| {
@@ -400,6 +404,8 @@ fn main() {
             if matches!(&_event, tauri::RunEvent::Exit) {
                 #[cfg(target_os = "macos")]
                 macos_remote_keys::stop();
+                #[cfg(windows)]
+                windows_remote_keys::stop();
                 if let Err(error) =
                     crate::diagnostics::shutdown(std::time::Duration::from_millis(500))
                 {
